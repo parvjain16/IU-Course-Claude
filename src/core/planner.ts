@@ -44,7 +44,6 @@ import {
   compareTerms,
   nextTerm,
   termLabel,
-  termOrdinal,
   termSequence,
   termsEqual,
   toStrm,
@@ -328,16 +327,20 @@ export function selectCourses(ctx: PlanContext): Map<string, Selection> {
   let guard = 0;
   while (guard < 500) {
     guard += 1;
-    const live = open.filter((d) => d.remaining > 0 && feasible(d).length > 0);
+    // Feasibility is computed once per demand per pass; calling it from inside
+    // the comparator made this quadratic in the size of the catalogue.
+    const live = open
+      .filter((d) => d.remaining > 0)
+      .map((demand) => ({ demand, candidates: feasible(demand) }))
+      .filter((entry) => entry.candidates.length > 0)
+      .sort(
+        (a, b) =>
+          a.candidates.length - b.candidates.length ||
+          a.demand.leaf.id.localeCompare(b.demand.leaf.id),
+      );
     if (live.length === 0) break;
 
-    live.sort((a, b) => {
-      const fa = feasible(a).length;
-      const fb = feasible(b).length;
-      return fa - fb || a.leaf.id.localeCompare(b.leaf.id);
-    });
-    const demand = live[0];
-    const candidates = feasible(demand);
+    const { demand, candidates } = live[0];
     candidates.sort(
       (a, b) => scoreCandidate(b, demand) - scoreCandidate(a, demand) || a.id.localeCompare(b.id),
     );
@@ -1171,5 +1174,3 @@ export function generatePlan(dataset: Dataset, profile: StudentProfile): Plan {
     },
   };
 }
-
-export { termOrdinal };

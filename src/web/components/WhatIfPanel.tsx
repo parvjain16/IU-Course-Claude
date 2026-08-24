@@ -3,7 +3,7 @@ import { ArrowRight, Check, RotateCcw, Wand2 } from 'lucide-react';
 import type { Plan, StudentProfile, TermRef } from '@core/types';
 import { applyWhatIf, diffPlans, type WhatIfChange } from '@core/whatif';
 import { buildPlan, dataset } from '../lib/engine';
-import { compareTerms, nextTerm, termLabel } from '@core/terms';
+import { nextTerm, termLabel } from '@core/terms';
 import { Segmented, SliderField } from './ui';
 
 function shiftTerm(term: TermRef, steps: number): TermRef {
@@ -276,5 +276,3 @@ export function WhatIfPanel({
     </div>
   );
 }
-
-export { compareTerms };

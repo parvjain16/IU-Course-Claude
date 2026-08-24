@@ -10,7 +10,7 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { AlertTriangle, CalendarClock, GripVertical, Info, Pin, Ban, CircleCheck } from 'lucide-react';
+import { AlertTriangle, CalendarClock, GripVertical, Info, Pin } from 'lucide-react';
 import type { Plan, PlannedCourse, PlannedTerm, StudentProfile, TermRef } from '@core/types';
 import { termLabel } from '@core/terms';
 import type { ColorBy, Settings } from '../state/settings';
@@ -374,4 +374,3 @@ export function PlanBoard({
 }
 
 export { CourseCard };
-export const Icons = { Ban, CircleCheck };
