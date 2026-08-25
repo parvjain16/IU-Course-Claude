@@ -12,6 +12,7 @@
     "dev:server": "tsx watch src/server/index.ts",
     "dev:web": "vite",
     "build": "tsc -p tsconfig.build.json && vite build",
+    "build:standalone": "npm run build && node scripts/build-standalone.mjs",
     "start": "NODE_ENV=production tsx src/server/index.ts",
     "preview": "vite preview",
     "test": "vitest run",

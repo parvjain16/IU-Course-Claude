@@ -71,10 +71,21 @@ function read(): Settings {
   }
 }
 
+/**
+ * The theme stamp a host page put on <html> before we booted. When CourseFinder
+ * is embedded somewhere that manages its own light/dark state, "System" means
+ * "follow the host", not "ignore the host and read the OS".
+ */
+const hostTheme = typeof document === 'undefined' ? null : document.documentElement.getAttribute('data-theme');
+
 export function applySettings(settings: Settings): void {
   const root = document.documentElement;
-  root.dataset.theme = settings.theme === 'system' ? '' : settings.theme;
-  if (settings.theme === 'system') root.removeAttribute('data-theme');
+  if (settings.theme === 'system') {
+    if (hostTheme) root.setAttribute('data-theme', hostTheme);
+    else root.removeAttribute('data-theme');
+  } else {
+    root.setAttribute('data-theme', settings.theme);
+  }
   root.dataset.accent = settings.accent;
   root.dataset.density = settings.density;
   root.dataset.corners = settings.corners;

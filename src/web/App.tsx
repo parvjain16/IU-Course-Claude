@@ -12,6 +12,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { buildPlan, dataset, datasetIssues } from './lib/engine';
+import { saveFile } from './lib/download';
 import { useProfile, sampleProfile, defaultProfile } from './state/profile';
 import { useSettings, type Settings } from './state/settings';
 import { ProfilePanel } from './components/ProfilePanel';
@@ -43,6 +44,7 @@ export default function App() {
   const [selected, setSelected] = useState<PlannedCourse | null>(null);
   const [narrative, setNarrative] = useState<Narrative | null>(null);
   const [narrating, setNarrating] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   const plan = useMemo(() => buildPlan(profile), [profile]);
 
@@ -80,16 +82,28 @@ export default function App() {
         terms: [],
         courses: [],
         advice: [],
-        note: 'The API server is not reachable, so this is the built-in explanation. Run `npm run dev:server` for AI narration.',
+        note: 'No planner API is attached to this page, so this explanation was written from the plan itself.',
       });
     } finally {
       setNarrating(false);
     }
   };
 
-  const exportJson = () => downloadBlob(JSON.stringify(plan, null, 2), 'coursefinder-plan.json', 'application/json');
+  const announce = (outcome: Awaited<ReturnType<typeof saveFile>>) => {
+    setToast(
+      outcome.status === 'saved'
+        ? `Saved ${outcome.filename}`
+        : outcome.status === 'declined'
+          ? 'Save cancelled'
+          : `Could not save the file (${outcome.reason})`,
+    );
+    window.setTimeout(() => setToast(null), 4000);
+  };
 
-  const exportCsv = () => {
+  const exportJson = async () =>
+    announce(await saveFile('coursefinder-plan.json', JSON.stringify(plan, null, 2), 'application/json'));
+
+  const exportCsv = async () => {
     const rows = [
       ['Term', 'Course', 'Title', 'Credits', 'Counts toward', 'Why', 'Offering confidence'],
       ...plan.terms.flatMap((term) =>
@@ -107,7 +121,7 @@ export default function App() {
     const csv = rows
       .map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(','))
       .join('\n');
-    downloadBlob(csv, 'coursefinder-plan.csv', 'text/csv');
+    announce(await saveFile('coursefinder-plan.csv', csv, 'text/csv'));
   };
 
   return (
@@ -389,6 +403,17 @@ export default function App() {
         </main>
       </div>
 
+      {toast && (
+        <div
+          className="no-print card fixed bottom-4 left-1/2 z-50 -translate-x-1/2 px-4 py-2 text-xs font-medium text-ink-1"
+          style={{ boxShadow: 'var(--shadow-2)' }}
+          role="status"
+          aria-live="polite"
+        >
+          {toast}
+        </div>
+      )}
+
       <CourseDrawer
         course={selected}
         profile={profile}
@@ -423,12 +448,3 @@ function StatTile({
   );
 }
 
-function downloadBlob(content: string, filename: string, type: string): void {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}

@@ -77,6 +77,17 @@ npm test             # 69 tests
 npm run typecheck
 ```
 
+### Single-file build
+
+```bash
+npm run build:standalone     # dist/standalone/coursefinder.html
+```
+
+The engine and the IU dataset both ship inside the client bundle, so this one
+file is the whole product: planning, What If?, drag-to-pin, exports and every
+appearance control work with no server and no network. Only AI narration needs
+the API, and that path already falls back to the deterministic narrator.
+
 ---
 
 ## What it does
@@ -129,6 +140,8 @@ Everything is customisable and persists to `localStorage`:
   if the move breaks a prerequisite.
 - Toggle individual panels, card details, and the data-confidence banner.
 - Export the plan as JSON or CSV, print to PDF, export/import your appearance settings.
+  Exports use a normal download when the page is served directly, and the host's
+  file-save capability when it is embedded somewhere sandboxed.
 
 Chart colours are deliberately **not** themeable. The visualisation palette was
 validated for colour-vision deficiency and contrast against both surfaces; letting the
