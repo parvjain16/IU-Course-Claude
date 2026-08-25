@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.cache/
+.DS_Store
+data/iu/.raw/
+coverage/
+scratch/
